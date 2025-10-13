@@ -9,8 +9,15 @@ const createStoreValidation = [
     .withMessage('Address is required')
     .isLength({ max: 400 })
     .withMessage('Address must not exceed 400 characters'),
-  body('logo_url').optional().trim().isURL().withMessage('Must be a valid URL'),
-  body('owner_id').isInt().withMessage('Owner ID must be an integer'),
+  body('logo_url')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isURL()
+    .withMessage('Must be a valid URL'),
+  body('owner_id')
+    .optional({ checkFalsy: true })
+    .isInt()
+    .withMessage('Owner ID must be an integer'),
 ];
 
 const updateStoreValidation = [
@@ -29,7 +36,11 @@ const updateStoreValidation = [
     .withMessage('Address cannot be empty')
     .isLength({ max: 400 })
     .withMessage('Address must not exceed 400 characters'),
-  body('logo_url').optional().trim().isURL().withMessage('Must be a valid URL'),
+  body('logo_url')
+    .optional({ checkFalsy: true })
+    .trim()
+    .isURL()
+    .withMessage('Must be a valid URL'),
 ];
 
 const deleteStoreValidation = [param('id').isInt().withMessage('Invalid store ID')];

@@ -14,7 +14,12 @@
     "lint:fix": "eslint src/**/*.js --fix",
     "format": "prettier --write \"src/**/*.js\""
   },
-  "keywords": ["express", "sequelize", "mysql", "jwt"],
+  "keywords": [
+    "express",
+    "sequelize",
+    "mysql",
+    "jwt"
+  ],
   "author": "",
   "license": "MIT",
   "dependencies": {
@@ -25,7 +30,8 @@
     "express-validator": "^7.0.1",
     "jsonwebtoken": "^9.0.2",
     "mysql2": "^3.6.0",
-    "sequelize": "^6.37.3"
+    "sequelize": "^6.37.3",
+    "sqlite3": "^5.1.7"
   },
   "devDependencies": {
     "eslint": "^8.57.0",

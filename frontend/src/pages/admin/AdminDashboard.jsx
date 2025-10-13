@@ -6,6 +6,7 @@ import { adminService, storeService, userService } from '../../services';
 
 const AdminDashboard = () => {
   const [metrics, setMetrics] = useState(null);
+  const [recentActivity, setRecentActivity] = useState(null);
   const [users, setUsers] = useState([]);
   const [stores, setStores] = useState([]);
   const [activeTab, setActiveTab] = useState('dashboard');
@@ -39,6 +40,9 @@ const AdminDashboard = () => {
     try {
       const response = await adminService.getDashboard();
       setMetrics(response.data);
+      
+      const activityResponse = await adminService.getRecentActivity();
+      setRecentActivity(activityResponse.data);
     } catch (error) {
       toast.error('Failed to fetch dashboard metrics');
     } finally {
@@ -203,6 +207,97 @@ const AdminDashboard = () => {
                 ))}
               </div>
             </div>
+
+            {/* Recent Activity Section */}
+            {recentActivity && (
+              <div className="grid md:grid-cols-2 gap-6 mt-6">
+                {/* Recent Users Card */}
+                <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
+                  
+                  <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
+                    Recent Users
+                  </h3>
+                  
+                  {recentActivity.recentUsers && recentActivity.recentUsers.length > 0 ? (
+                    <div className="space-y-4">
+                      {recentActivity.recentUsers.map((user, index) => (
+                        <div 
+                          key={user.id}
+                          className={`p-4 rounded-lg hover:bg-slate-800/30 transition-colors ${
+                            index !== recentActivity.recentUsers.length - 1 ? 'border-b border-slate-800' : ''
+                          }`}
+                        >
+                          <div className="flex items-start justify-between mb-2">
+                            <div className="flex-1">
+                              <p className="font-bold text-white text-lg">{user.name}</p>
+                              <p className="text-gray-400 text-sm">{user.email}</p>
+                            </div>
+                            <span className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 text-blue-300 rounded-full">
+                              {user.role.replace('_', ' ')}
+                            </span>
+                          </div>
+                          <p className="text-gray-500 text-sm">
+                            Joined {new Date(user.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500">📭 No recent activity</p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Recent Ratings Card */}
+                <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
+                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
+                  
+                  <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
+                    Recent Ratings
+                  </h3>
+                  
+                  {recentActivity.recentRatings && recentActivity.recentRatings.length > 0 ? (
+                    <div className="space-y-4">
+                      {recentActivity.recentRatings.map((rating, index) => (
+                        <div 
+                          key={rating.id}
+                          className={`p-4 rounded-lg hover:bg-slate-800/30 transition-colors ${
+                            index !== recentActivity.recentRatings.length - 1 ? 'border-b border-slate-800' : ''
+                          }`}
+                        >
+                          <div className="mb-2">
+                            <p className="text-white">
+                              <span className="font-bold">{rating.user?.name || 'Unknown User'}</span>
+                              {' '}rated{' '}
+                              <span className="font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                                {rating.store?.name || 'Unknown Store'}
+                              </span>
+                            </p>
+                          </div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <span className="text-yellow-400">⭐ {rating.rating}</span>
+                          </div>
+                          {rating.comment && (
+                            <p className="text-gray-400 text-sm mb-2 line-clamp-2">
+                              {rating.comment}
+                            </p>
+                          )}
+                          <p className="text-gray-500 text-sm">
+                            {new Date(rating.createdAt).toLocaleDateString()}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="text-center py-8">
+                      <p className="text-gray-500">📭 No recent activity</p>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

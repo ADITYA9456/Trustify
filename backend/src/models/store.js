@@ -45,7 +45,7 @@ module.exports = (sequelize, DataTypes) => {
       },
       owner_id: {
         type: DataTypes.INTEGER,
-        allowNull: false,
+        allowNull: true,
         references: {
           model: 'users',
           key: 'id',
