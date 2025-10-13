@@ -1,6 +1,5 @@
 const { Store, User, Rating } = require('../models');
 const { Op } = require('sequelize');
-const redis = require('../config/redis');
 
 class StoreService {
   async getAllStores(page = 1, limit = 10, search = '', sortBy = 'createdAt', sortOrder = 'DESC') {
@@ -72,9 +71,6 @@ class StoreService {
 
     await store.update(storeData);
 
-    // Invalidate cache
-    await redis.del(`store:${id}:avg_rating`);
-
     return store;
   }
 
@@ -86,9 +82,6 @@ class StoreService {
     }
 
     await store.destroy();
-
-    // Invalidate cache
-    await redis.del(`store:${id}:avg_rating`);
   }
 
   async getStoresByOwner(ownerId) {
@@ -134,14 +127,6 @@ class StoreService {
   }
 
   async getAverageRating(storeId) {
-    // Check cache first
-    const cacheKey = `store:${storeId}:avg_rating`;
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      return JSON.parse(cached);
-    }
-
     const store = await Store.findByPk(storeId);
 
     if (!store) {
@@ -169,9 +154,6 @@ class StoreService {
       averageRating: parseFloat(average.toFixed(2)),
       totalRatings: ratings.length,
     };
-
-    // Cache for 5 minutes
-    await redis.setex(cacheKey, 300, JSON.stringify(result));
 
     return result;
   }

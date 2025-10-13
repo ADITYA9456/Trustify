@@ -66,3 +66,4 @@ const Pagination = ({ currentPage, totalPages, onPageChange, totalItems, limit }
 };
 
 export default Pagination;
+

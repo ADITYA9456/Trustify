@@ -1,16 +1,7 @@
 const { User, Store, Rating } = require('../models');
-const redis = require('../config/redis');
 
 class AdminService {
   async getDashboardMetrics() {
-    // Check cache first
-    const cacheKey = 'admin:dashboard:metrics';
-    const cached = await redis.get(cacheKey);
-
-    if (cached) {
-      return JSON.parse(cached);
-    }
-
     const totalUsers = await User.count();
     const totalStores = await Store.count();
     const totalRatings = await Rating.count();
@@ -32,9 +23,6 @@ class AdminService {
         count: parseInt(u.dataValues.count),
       })),
     };
-
-    // Cache for 2 minutes
-    await redis.setex(cacheKey, 120, JSON.stringify(metrics));
 
     return metrics;
   }

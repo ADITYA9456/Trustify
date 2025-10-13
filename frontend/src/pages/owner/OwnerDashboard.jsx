@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import Pagination from '../../components/Pagination';
@@ -72,39 +71,25 @@ const OwnerDashboard = () => {
       <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-gray-900 flex items-center justify-center">
         {/* Animated Background Orbs */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <motion.div
+          <div
             className="absolute top-20 left-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"
-            animate={{
-              scale: [1, 1.2, 1],
-              opacity: [0.3, 0.5, 0.3],
-            }}
-            transition={{
-              duration: 8,
-              repeat: Infinity,
-              ease: "easeInOut"
-            }}
           />
         </div>
         
-        <motion.div 
+        <div 
           className="relative z-10 max-w-2xl mx-auto px-4 text-center"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
         >
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ delay: 0.2, type: "spring", stiffness: 200 }}
+          <div
             className="text-8xl mb-6"
           >
             🏪
-          </motion.div>
+          </div>
           <h1 className="text-4xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-4">
             No Stores Yet
           </h1>
           <p className="text-xl text-gray-400 mb-2">You don't have any stores yet.</p>
           <p className="text-gray-500">Contact the admin to create a store for you.</p>
-        </motion.div>
+        </div>
       </div>
     );
   }
@@ -113,53 +98,20 @@ const OwnerDashboard = () => {
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-gray-900">
       {/* Animated Background Orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
+        <div
           className="absolute top-20 left-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-            x: [0, 50, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
         />
-        <motion.div
+        <div
           className="absolute top-1/3 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1.2, 1, 1.2],
-            opacity: [0.3, 0.5, 0.3],
-            y: [0, -50, 0],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
         />
-        <motion.div
+        <div
           className="absolute bottom-20 left-1/3 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.3, 1],
-            opacity: [0.2, 0.4, 0.2],
-            x: [0, -30, 0],
-          }}
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
         />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-32">
         {/* Premium Header */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+        <div
           className="mb-10"
         >
           <h1 className="text-4xl md:text-5xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2">
@@ -168,14 +120,11 @@ const OwnerDashboard = () => {
           <p className="text-gray-400 text-sm md:text-base">
             Manage your stores and view customer feedback
           </p>
-        </motion.div>
+        </div>
 
         {/* Premium Store Selector */}
-        <motion.div 
+        <div 
           className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl mb-8 p-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
         >
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
           
@@ -195,17 +144,14 @@ const OwnerDashboard = () => {
               </option>
             ))}
           </select>
-        </motion.div>
+        </div>
 
         {selectedStore && (
           <>
             {/* Store Info & Statistics Grid */}
             <div className="grid md:grid-cols-2 gap-6 mb-6">
               {/* Store Information Card */}
-              <motion.div
-                initial={{ opacity: 0, x: -20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.4 }}
+              <div
                 className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6"
               >
                 <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
@@ -236,13 +182,10 @@ const OwnerDashboard = () => {
                     </div>
                   </div>
                 </div>
-              </motion.div>
+              </div>
 
               {/* Rating Statistics Card */}
-              <motion.div
-                initial={{ opacity: 0, x: 20 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ delay: 0.5 }}
+              <div
                 className="relative overflow-hidden bg-gradient-to-br from-purple-600 via-purple-700 to-pink-800 rounded-2xl border border-purple-500/30 shadow-2xl shadow-purple-500/20 p-6 text-white"
               >
                 <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
@@ -278,24 +221,18 @@ const OwnerDashboard = () => {
                     </div>
                   )}
                 </div>
-              </motion.div>
+              </div>
             </div>
 
             {/* Ratings Distribution Chart */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.6 }}
+            <div
               className="mb-6"
             >
               <RatingsChart ratings={ratings} />
-            </motion.div>
+            </div>
 
             {/* Customer Ratings List */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
+            <div
               className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6"
             >
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
@@ -308,13 +245,9 @@ const OwnerDashboard = () => {
                 <>
                   <div className="space-y-4">
                     {ratings.map((rating, index) => (
-                      <motion.div
+                      <div
                         key={rating.id}
                         className="relative overflow-hidden bg-slate-800/50 backdrop-blur-md rounded-xl border border-slate-700/50 p-5 hover:border-blue-500/50 transition-all"
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.8 + index * 0.05 }}
-                        whileHover={{ scale: 1.01, y: -2 }}
                       >
                         <div className="flex justify-between items-start mb-3">
                           <div className="flex items-center gap-3">
@@ -342,36 +275,30 @@ const OwnerDashboard = () => {
                             <p className="text-gray-300 leading-relaxed">{rating.comment}</p>
                           </div>
                         )}
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
 
-                  <motion.div 
+                  <div 
                     className="mt-6"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 1 }}
                   >
                     <Pagination
                       currentPage={page}
                       totalPages={totalPages}
                       onPageChange={setPage}
                     />
-                  </motion.div>
+                  </div>
                 </>
               ) : (
-                <motion.div 
+                <div 
                   className="text-center py-16"
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: 0.8 }}
                 >
                   <div className="text-7xl mb-4">⭐</div>
                   <p className="text-xl font-bold text-white mb-2">No ratings yet</p>
                   <p className="text-gray-400">This store hasn't received any ratings yet.</p>
-                </motion.div>
+                </div>
               )}
-            </motion.div>
+            </div>
           </>
         )}
       </div>
@@ -380,3 +307,4 @@ const OwnerDashboard = () => {
 };
 
 export default OwnerDashboard;
+

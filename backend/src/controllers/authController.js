@@ -18,7 +18,7 @@ class AuthController {
   async login(req, res, next) {
     try {
       const { email, password } = req.body;
-      const { user, accessToken, refreshToken } = await authService.login(email, password);
+      const { user, accessToken } = await authService.login(email, password);
 
       res.status(200).json({
         success: true,
@@ -26,7 +26,6 @@ class AuthController {
         data: {
           user,
           accessToken,
-          refreshToken,
         },
       });
     } catch (error) {
@@ -42,45 +41,13 @@ class AuthController {
 
   async logout(req, res, next) {
     try {
-      const { refreshToken } = req.body;
-      await authService.logout(refreshToken);
+      const result = await authService.logout();
 
       res.status(200).json({
         success: true,
-        message: 'Logout successful',
+        message: result.message,
       });
     } catch (error) {
-      next(error);
-    }
-  }
-
-  async refreshToken(req, res, next) {
-    try {
-      const { refreshToken } = req.body;
-
-      if (!refreshToken) {
-        return res.status(400).json({
-          success: false,
-          message: 'Refresh token is required',
-        });
-      }
-
-      const accessToken = await authService.refreshAccessToken(refreshToken);
-
-      res.status(200).json({
-        success: true,
-        message: 'Token refreshed successfully',
-        data: {
-          accessToken,
-        },
-      });
-    } catch (error) {
-      if (error.message.includes('token')) {
-        return res.status(401).json({
-          success: false,
-          message: error.message,
-        });
-      }
       next(error);
     }
   }

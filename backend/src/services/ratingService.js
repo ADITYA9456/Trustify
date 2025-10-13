@@ -1,5 +1,4 @@
 const { Rating, Store, User } = require('../models');
-const redis = require('../config/redis');
 
 class RatingService {
   async createOrUpdateRating(userId, storeId, ratingValue, comment) {
@@ -21,9 +20,6 @@ class RatingService {
       }
     );
 
-    // Invalidate cache
-    await redis.del(`store:${storeId}:avg_rating`);
-
     return { rating: Array.isArray(rating) ? rating[0] : rating, created };
   }
 
@@ -44,9 +40,6 @@ class RatingService {
     }
 
     await rating.save();
-
-    // Invalidate cache
-    await redis.del(`store:${rating.store_id}:avg_rating`);
 
     return rating;
   }

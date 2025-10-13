@@ -8,23 +8,18 @@ export const authService = {
 
   login: async (email, password) => {
     const response = await api.post('/api/auth/login', { email, password });
-    const { user, accessToken, refreshToken } = response.data.data;
+    const { user, accessToken } = response.data.data;
 
     localStorage.setItem('accessToken', accessToken);
-    localStorage.setItem('refreshToken', refreshToken);
     localStorage.setItem('user', JSON.stringify(user));
 
     return response.data;
   },
 
   logout: async () => {
-    const refreshToken = localStorage.getItem('refreshToken');
-    if (refreshToken) {
-      await api.post('/api/auth/logout', { refreshToken });
-    }
+    await api.post('/api/auth/logout');
 
     localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
     localStorage.removeItem('user');
   },
 

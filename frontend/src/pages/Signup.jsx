@@ -1,27 +1,7 @@
-import { motion } from 'framer-motion';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import * as Yup from 'yup';
 import { useAuth } from '../hooks/useAuth';
-
-const validationSchema = Yup.object({
-  name: Yup.string()
-    .min(20, 'Name must be at least 20 characters')
-    .max(60, 'Name must not exceed 60 characters')
-    .required('Name is required'),
-  email: Yup.string().email('Invalid email address').required('Email is required'),
-  password: Yup.string()
-    .min(8, 'Password must be at least 8 characters')
-    .max(16, 'Password must not exceed 16 characters')
-    .matches(/[A-Z]/, 'Password must contain at least one uppercase letter')
-    .matches(/[!@#$%^&*(),.?":{}|<>]/, 'Password must contain at least one special character')
-    .required('Password is required'),
-  role: Yup.string()
-    .oneOf(['system_admin', 'normal_user', 'store_owner'], 'Invalid role')
-    .required('Role is required'),
-  address: Yup.string().max(400, 'Address must not exceed 400 characters'),
-});
 
 const Signup = () => {
   const [formData, setFormData] = useState({
@@ -35,6 +15,53 @@ const Signup = () => {
   const [loading, setLoading] = useState(false);
   const { signup } = useAuth();
   const navigate = useNavigate();
+
+  const validateForm = () => {
+    const newErrors = {};
+    
+    // Name validation
+    if (!formData.name) {
+      newErrors.name = 'Name is required';
+    } else if (formData.name.length < 20) {
+      newErrors.name = 'Name must be at least 20 characters';
+    } else if (formData.name.length > 60) {
+      newErrors.name = 'Name must not exceed 60 characters';
+    }
+    
+    // Email validation
+    if (!formData.email) {
+      newErrors.email = 'Email is required';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = 'Invalid email address';
+    }
+    
+    // Password validation
+    if (!formData.password) {
+      newErrors.password = 'Password is required';
+    } else if (formData.password.length < 8) {
+      newErrors.password = 'Password must be at least 8 characters';
+    } else if (formData.password.length > 16) {
+      newErrors.password = 'Password must not exceed 16 characters';
+    } else if (!/[A-Z]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one uppercase letter';
+    } else if (!/[!@#$%^&*(),.?":{}|<>]/.test(formData.password)) {
+      newErrors.password = 'Password must contain at least one special character';
+    }
+    
+    // Role validation
+    if (!formData.role) {
+      newErrors.role = 'Role is required';
+    } else if (!['system_admin', 'normal_user', 'store_owner'].includes(formData.role)) {
+      newErrors.role = 'Invalid role';
+    }
+    
+    // Address validation (optional)
+    if (formData.address && formData.address.length > 400) {
+      newErrors.address = 'Address must not exceed 400 characters';
+    }
+    
+    return newErrors;
+  };
 
   const handleChange = e => {
     setFormData({
@@ -52,21 +79,20 @@ const Signup = () => {
     setLoading(true);
     setErrors({});
 
+    const validationErrors = validateForm();
+    
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      setLoading(false);
+      return;
+    }
+
     try {
-      await validationSchema.validate(formData, { abortEarly: false });
       await signup(formData);
       toast.success('Registration successful! Please login.');
       navigate('/login');
     } catch (error) {
-      if (error.name === 'ValidationError') {
-        const validationErrors = {};
-        error.inner.forEach(err => {
-          validationErrors[err.path] = err.message;
-        });
-        setErrors(validationErrors);
-      } else {
-        toast.error(error.response?.data?.message || 'Registration failed');
-      }
+      toast.error(error.response?.data?.message || 'Registration failed');
     } finally {
       setLoading(false);
     }
@@ -76,49 +102,26 @@ const Signup = () => {
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-gray-900">
       {/* Animated Background Orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
+        <div
           className="absolute -top-40 -left-40 w-96 h-96 bg-gradient-to-br from-blue-500/30 to-indigo-500/30 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.2, 1],
-            x: [0, 50, 0],
-            y: [0, 30, 0],
-          }}
-          transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
         />
-        <motion.div
+        <div
           className="absolute top-1/3 -right-40 w-96 h-96 bg-gradient-to-br from-purple-500/30 to-pink-500/30 rounded-full blur-3xl"
-          animate={{
-            scale: [1.2, 1, 1.2],
-            x: [0, -30, 0],
-            y: [0, 50, 0],
-          }}
-          transition={{ duration: 25, repeat: Infinity, ease: 'linear' }}
         />
-        <motion.div
+        <div
           className="absolute bottom-0 left-1/3 w-96 h-96 bg-gradient-to-br from-cyan-500/30 to-blue-500/30 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.3, 1],
-            x: [0, -50, 0],
-            y: [0, -30, 0],
-          }}
-          transition={{ duration: 22, repeat: Infinity, ease: 'linear' }}
         />
       </div>
 
       {/* Main Content */}
       <div className="relative z-10 flex flex-col min-h-screen pt-24 pb-8">
         <div className="flex-1 flex items-center justify-center px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: 'easeOut' }}
+          <div
             className="max-w-5xl w-full"
           >
             {/* Glass Morphism Card */}
-            <motion.div
+            <div
               className="relative bg-slate-900/70 backdrop-blur-xl border border-slate-700/60 rounded-3xl shadow-2xl overflow-hidden"
-              whileHover={{ scale: 1.005 }}
-              transition={{ duration: 0.3 }}
             >
               {/* Gradient Border Effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-50" />
@@ -126,19 +129,14 @@ const Signup = () => {
               {/* Card Content */}
               <div className="relative p-8">
                 {/* Header */}
-                <motion.div
-                  initial={{ opacity: 0, y: -20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2, duration: 0.5 }}
+                <div
                   className="text-center mb-8"
                 >
-                  <motion.div
+                  <div
                     className="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 shadow-lg shadow-blue-500/50"
-                    whileHover={{ scale: 1.1, rotate: 5 }}
-                    transition={{ type: 'spring', stiffness: 400 }}
                   >
                     <span className="text-3xl">✨</span>
-                  </motion.div>
+                  </div>
 
                   <h2 className="text-3xl font-black bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent mb-2">
                     Create Account
@@ -146,17 +144,14 @@ const Signup = () => {
                   <p className="text-gray-400 text-sm">
                     Join our community of trusted reviewers
                   </p>
-                </motion.div>
+                </div>
 
                 {/* Form - 2 Column Layout */}
                 <form className="space-y-6" onSubmit={handleSubmit}>
                   {/* Two Column Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {/* Name Field */}
-                    <motion.div
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3, duration: 0.5 }}
+                    <div
                     >
                       <label
                         htmlFor="name"
@@ -178,21 +173,16 @@ const Signup = () => {
                         placeholder="Enter your full name"
                       />
                       {errors.name && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
+                        <p
                           className="text-red-400 text-xs mt-1 flex items-center"
                         >
                           <span className="mr-1">⚠️</span> {errors.name}
-                        </motion.p>
+                        </p>
                       )}
-                    </motion.div>
+                    </div>
 
                     {/* Email Field */}
-                    <motion.div
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.3, duration: 0.5 }}
+                    <div
                     >
                       <label
                         htmlFor="email"
@@ -211,21 +201,16 @@ const Signup = () => {
                         placeholder="you@example.com"
                       />
                       {errors.email && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
+                        <p
                           className="text-red-400 text-xs mt-1 flex items-center"
                         >
                           <span className="mr-1">⚠️</span> {errors.email}
-                        </motion.p>
+                        </p>
                       )}
-                    </motion.div>
+                    </div>
 
                     {/* Password Field */}
-                    <motion.div
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.4, duration: 0.5 }}
+                    <div
                     >
                       <label
                         htmlFor="password"
@@ -247,21 +232,16 @@ const Signup = () => {
                         placeholder="Create a strong password"
                       />
                       {errors.password && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
+                        <p
                           className="text-red-400 text-xs mt-1 flex items-center"
                         >
                           <span className="mr-1">⚠️</span> {errors.password}
-                        </motion.p>
+                        </p>
                       )}
-                    </motion.div>
+                    </div>
 
                     {/* Role Select */}
-                    <motion.div
-                      initial={{ opacity: 0, x: 20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.4, duration: 0.5 }}
+                    <div
                     >
                       <label
                         htmlFor="role"
@@ -281,22 +261,17 @@ const Signup = () => {
                         <option value="system_admin">⚙️ System Admin</option>
                       </select>
                       {errors.role && (
-                        <motion.p
-                          initial={{ opacity: 0, y: -10 }}
-                          animate={{ opacity: 1, y: 0 }}
+                        <p
                           className="text-red-400 text-xs mt-1 flex items-center"
                         >
                           <span className="mr-1">⚠️</span> {errors.role}
-                        </motion.p>
+                        </p>
                       )}
-                    </motion.div>
+                    </div>
                   </div>
 
                   {/* Address Field - Full Width */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5, duration: 0.5 }}
+                  <div
                   >
                     <label
                       htmlFor="address"
@@ -317,50 +292,34 @@ const Signup = () => {
                       rows="2"
                     />
                     {errors.address && (
-                      <motion.p
-                        initial={{ opacity: 0, y: -10 }}
-                        animate={{ opacity: 1, y: 0 }}
+                      <p
                         className="text-red-400 text-xs mt-1 flex items-center"
                       >
                         <span className="mr-1">⚠️</span> {errors.address}
-                      </motion.p>
+                      </p>
                     )}
-                  </motion.div>
+                  </div>
 
                   {/* Submit Button */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.6, duration: 0.5 }}
+                  <div
                     className="w-full flex justify-center"
                   >
-                    <motion.button
+                    <button
                       type="submit"
                       disabled={loading}
                       className="px-28 py-3 bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white font-bold rounded-xl shadow-lg shadow-blue-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 relative overflow-hidden group"
-                      whileHover={{ scale: loading ? 1 : 1.02 }}
-                      whileTap={{ scale: loading ? 1 : 0.98 }}
                     >
-                      <motion.span
+                      <span
                         className="absolute inset-0 bg-gradient-to-r from-pink-600 via-purple-600 to-blue-600"
-                        initial={{ x: '100%' }}
-                        whileHover={{ x: loading ? '100%' : '0%' }}
-                        transition={{ duration: 0.3 }}
                       />
                       <span className="relative flex items-center justify-center">
                         {loading ? (
                           <>
-                            <motion.span
+                            <span
                               className="inline-block mr-2"
-                              animate={{ rotate: 360 }}
-                              transition={{
-                                duration: 1,
-                                repeat: Infinity,
-                                ease: 'linear',
-                              }}
                             >
                               ⏳
-                            </motion.span>
+                            </span>
                             Creating account...
                           </>
                         ) : (
@@ -370,14 +329,11 @@ const Signup = () => {
                           </>
                         )}
                       </span>
-                    </motion.button>
-                  </motion.div>
+                    </button>
+                  </div>
 
                   {/* Login Link */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.7, duration: 0.5 }}
+                  <div
                     className="text-center"
                   >
                     <Link
@@ -385,38 +341,31 @@ const Signup = () => {
                       className="text-gray-400 hover:text-blue-400 transition-colors duration-300 text-sm font-medium inline-flex items-center group"
                     >
                       Already have an account?
-                      <motion.span
+                      <span
                         className="ml-1 text-blue-400 group-hover:text-blue-300"
-                        whileHover={{ x: 5 }}
                       >
                         Sign in →
-                      </motion.span>
+                      </span>
                     </Link>
-                  </motion.div>
+                  </div>
 
                   {/* Trust Badge */}
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ delay: 0.8, duration: 0.5 }}
+                  <div
                     className="text-center pt-2"
                   >
                     <p className="text-gray-500 text-xs flex items-center justify-center">
                       <span className="mr-2">🔒</span>
                       Your data is secure and encrypted
                     </p>
-                  </motion.div>
+                  </div>
                 </form>
               </div>
-            </motion.div>
-          </motion.div>
+            </div>
+          </div>
         </div>
 
         {/* Premium Footer */}
-        <motion.footer
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 1, duration: 0.5 }}
+        <footer
           className="relative z-10 mt-8"
         >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -480,11 +429,13 @@ const Signup = () => {
               </div>
             </div>
           </div>
-        </motion.footer>
+        </footer>
       </div>
     </div>
   );
 };
 
 export default Signup;
+
+
 

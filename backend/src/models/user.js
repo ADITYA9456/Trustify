@@ -6,7 +6,6 @@ module.exports = (sequelize, DataTypes) => {
     static associate(models) {
       User.hasMany(models.Rating, { foreignKey: 'user_id', as: 'ratings' });
       User.hasMany(models.Store, { foreignKey: 'owner_id', as: 'stores' });
-      User.hasMany(models.RefreshToken, { foreignKey: 'user_id', as: 'refreshTokens' });
     }
 
     toJSON() {

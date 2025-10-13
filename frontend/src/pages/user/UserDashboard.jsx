@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-toastify';
 import Modal from '../../components/Modal';
@@ -102,124 +101,64 @@ const UserDashboard = () => {
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-gray-900">
       {/* Animated Background Orbs */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
+        <div
           className="absolute top-20 left-10 w-96 h-96 bg-blue-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.2, 1],
-            opacity: [0.3, 0.5, 0.3],
-            x: [0, 50, 0],
-          }}
-          transition={{
-            duration: 8,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
         />
-        <motion.div
+        <div
           className="absolute top-1/3 right-10 w-96 h-96 bg-purple-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1.2, 1, 1.2],
-            opacity: [0.3, 0.5, 0.3],
-            y: [0, -50, 0],
-          }}
-          transition={{
-            duration: 10,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
         />
-        <motion.div
+        <div
           className="absolute bottom-20 left-1/3 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl"
-          animate={{
-            scale: [1, 1.3, 1],
-            opacity: [0.2, 0.4, 0.2],
-            x: [0, -30, 0],
-          }}
-          transition={{
-            duration: 12,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
         />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pt-32">
         {/* Header Section with Premium Design */}
-        <motion.div 
+        <div 
           className="flex flex-col md:flex-row justify-between items-start md:items-center mb-10 gap-4"
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
         >
           <div>
-            <motion.h1 
+            <h1 
               className="text-4xl md:text-5xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2"
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ delay: 0.2 }}
             >
               🏪 Browse Stores
-            </motion.h1>
-            <motion.p 
+            </h1>
+            <p 
               className="text-gray-400 text-sm md:text-base"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.3 }}
             >
               Discover amazing stores and share your experience
-            </motion.p>
+            </p>
           </div>
           
-          <motion.button 
+          <button 
             onClick={() => setShowPasswordModal(true)} 
             className="relative px-6 py-3 bg-gradient-to-r from-slate-800/80 to-slate-900/80 backdrop-blur-xl rounded-xl font-bold text-sm text-white shadow-xl overflow-hidden group border border-slate-700/50"
-            whileHover={{ 
-              scale: 1.05, 
-              boxShadow: '0 10px 30px rgba(59,130,246,0.3)',
-              borderColor: 'rgba(59,130,246,0.6)'
-            }}
-            whileTap={{ scale: 0.95 }}
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ delay: 0.4 }}
           >
-            <motion.div
+            <div
               className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20"
-              initial={{ x: '-100%' }}
-              whileHover={{ x: 0 }}
-              transition={{ duration: 0.3 }}
             />
             <span className="relative z-10 flex items-center gap-2">
               🔒 Change Password
             </span>
-          </motion.button>
-        </motion.div>
+          </button>
+        </div>
 
         {/* Premium Filters Section */}
-        <motion.div 
+        <div 
           className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl mb-8 p-6"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.5 }}
         >
           {/* Glow Effect */}
           <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
           
-          <motion.h2 
+          <h2 
             className="text-lg font-bold text-white mb-4 flex items-center gap-2"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.6 }}
           >
             <span className="text-xl">🔍</span>
             Search & Filter
-          </motion.h2>
+          </h2>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.65 }}
+            <div
             >
               <label className="block text-sm font-semibold text-gray-300 mb-2">Search Stores</label>
               <div className="relative">
@@ -232,12 +171,9 @@ const UserDashboard = () => {
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500">🔍</span>
               </div>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.7 }}
+            <div
             >
               <label className="block text-sm font-semibold text-gray-300 mb-2">Minimum Rating</label>
               <select
@@ -252,12 +188,9 @@ const UserDashboard = () => {
                 <option value="4">4+ Stars ⭐⭐⭐⭐</option>
                 <option value="5">5 Stars ⭐⭐⭐⭐⭐</option>
               </select>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.75 }}
+            <div
             >
               <label className="block text-sm font-semibold text-gray-300 mb-2">Sort By</label>
               <select
@@ -268,12 +201,9 @@ const UserDashboard = () => {
                 <option value="createdAt">📅 Date Created</option>
                 <option value="name">🔤 Name</option>
               </select>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.8 }}
+            <div
             >
               <label className="block text-sm font-semibold text-gray-300 mb-2">Order</label>
               <select
@@ -284,12 +214,9 @@ const UserDashboard = () => {
                 <option value="DESC">⬇️ Descending</option>
                 <option value="ASC">⬆️ Ascending</option>
               </select>
-            </motion.div>
+            </div>
 
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.85 }}
+            <div
             >
               <label className="block text-sm font-semibold text-gray-300 mb-2">Per Page</label>
               <select
@@ -305,25 +232,19 @@ const UserDashboard = () => {
                 <option value="20">20 items</option>
                 <option value="50">50 items</option>
               </select>
-            </motion.div>
+            </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Stores Grid Section */}
         {loading ? (
-          <motion.div 
+          <div 
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.9 }}
           >
             {[...Array(limit)].map((_, index) => (
-              <motion.div 
+              <div 
                 key={index} 
                 className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6 animate-pulse"
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9 + index * 0.1 }}
               >
                 <div className="bg-slate-800/50 w-full h-48 rounded-xl mb-4"></div>
                 <div className="h-6 bg-slate-800/50 rounded-lg mb-2"></div>
@@ -333,58 +254,44 @@ const UserDashboard = () => {
                   <div className="h-4 bg-slate-800/30 rounded-lg w-1/3"></div>
                   <div className="h-8 bg-slate-800/50 rounded-lg w-1/4"></div>
                 </div>
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         ) : stores.length === 0 ? (
-          <motion.div 
+          <div 
             className="text-center py-20 relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.9 }}
           >
-            <motion.div
-              initial={{ scale: 0 }}
-              animate={{ scale: 1 }}
-              transition={{ delay: 1, type: "spring", stiffness: 200 }}
+            <div
             >
               <div className="text-7xl mb-4">🏪</div>
-            </motion.div>
+            </div>
             <h3 className="text-2xl font-bold text-white mb-2">No stores found</h3>
             <p className="text-gray-400">
               {search || minRating
                 ? 'Try adjusting your filters to see more results'
                 : 'No stores available at the moment'}
             </p>
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.9 }}
+          <div
             className="grid md:grid-cols-2 lg:grid-cols-3 gap-6"
           >
             {stores.map((store, index) => (
-              <motion.div
+              <div
                 key={store.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9 + index * 0.1 }}
+                className="group"
               >
                 <StoreCard
                   store={store}
                   onRate={() => handleRateStore(store)}
                 />
-              </motion.div>
+              </div>
             ))}
-          </motion.div>
+          </div>
         )}
 
-        <motion.div 
+        <div 
           className="mt-10"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2 }}
         >
           <Pagination
             currentPage={page}
@@ -393,7 +300,7 @@ const UserDashboard = () => {
             totalItems={totalItems}
             limit={limit}
           />
-        </motion.div>
+        </div>
       </div>
 
       {/* Rating Modal */}
@@ -472,18 +379,12 @@ const StoreCard = ({ store, onRate }) => {
   }, [store.id]);
 
   return (
-    <motion.div
+    <div
       className="group relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl hover:shadow-blue-500/20 transition-all duration-300"
       data-testid="store-card"
-      whileHover={{ 
-        y: -8, 
-        scale: 1.02,
-        borderColor: 'rgba(59,130,246,0.5)'
-      }}
-      transition={{ type: "spring", stiffness: 300 }}
     >
       {/* Gradient Glow on Hover */}
-      <motion.div
+      <div
         className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-purple-500/10 to-pink-500/10 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
       />
       
@@ -493,9 +394,8 @@ const StoreCard = ({ store, onRate }) => {
       <div className="relative p-6">
         {/* Store Logo/Image */}
         {store.logo_url && (
-          <motion.div
+          <div
             className="relative overflow-hidden rounded-xl mb-4 group-hover:shadow-lg transition-shadow"
-            whileHover={{ scale: 1.05 }}
           >
             <img
               src={store.logo_url}
@@ -503,16 +403,15 @@ const StoreCard = ({ store, onRate }) => {
               className="w-full h-48 object-cover"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-slate-900/50 to-transparent"></div>
-          </motion.div>
+          </div>
         )}
         
         {/* Store Name with Gradient */}
-        <motion.h3 
+        <h3 
           className="text-xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-2"
-          whileHover={{ scale: 1.02 }}
         >
           {store.name}
-        </motion.h3>
+        </h3>
         
         {/* Email with Icon */}
         <div className="flex items-center gap-2 text-gray-400 text-sm mb-2">
@@ -552,28 +451,20 @@ const StoreCard = ({ store, onRate }) => {
             <span className="text-white text-sm font-semibold">{store.owner?.name || 'Unknown'}</span>
           </div>
           
-          <motion.button 
+          <button 
             onClick={onRate} 
             className="relative px-4 py-2 bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 rounded-xl font-bold text-sm text-white shadow-lg overflow-hidden group border border-blue-500/30"
-            whileHover={{ 
-              scale: 1.05, 
-              boxShadow: '0 10px 30px rgba(59,130,246,0.5)'
-            }}
-            whileTap={{ scale: 0.95 }}
           >
-            <motion.div
+            <div
               className="absolute inset-0 bg-gradient-to-r from-purple-600 via-indigo-600 to-blue-600"
-              initial={{ x: '-100%' }}
-              whileHover={{ x: 0 }}
-              transition={{ duration: 0.3 }}
             />
             <span className="relative z-10 flex items-center gap-1">
               ⭐ Rate
             </span>
-          </motion.button>
+          </button>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };
 
@@ -642,3 +533,4 @@ const PasswordUpdateModal = ({ isOpen, onClose }) => {
 };
 
 export default UserDashboard;
+
