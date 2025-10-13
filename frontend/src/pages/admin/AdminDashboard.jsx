@@ -6,18 +6,18 @@ import { adminService, storeService, userService } from '../../services';
 
 const AdminDashboard = () => {
   const [metrics, setMetrics] = useState(null);
-  const [recentActivity, setRecentActivity] = useState(null);
+  const [recentActivity, setRecentActivity] = useState({ recentUsers: [], recentRatings: [] });
   const [users, setUsers] = useState([]);
   const [stores, setStores] = useState([]);
   const [activeTab, setActiveTab] = useState('dashboard');
   const [loading, setLoading] = useState(true);
-  
+
   // Pagination states
   const [userPage, setUserPage] = useState(1);
   const [userTotalPages, setUserTotalPages] = useState(1);
   const [storePage, setStorePage] = useState(1);
   const [storeTotalPages, setStoreTotalPages] = useState(1);
-  
+
   // Modal states
   const [showUserModal, setShowUserModal] = useState(false);
   const [showStoreModal, setShowStoreModal] = useState(false);
@@ -37,18 +37,30 @@ const AdminDashboard = () => {
   }, [activeTab, userPage, storePage]);
 
   const fetchDashboard = async () => {
-    try {
-      const response = await adminService.getDashboard();
-      setMetrics(response.data);
-      
-      const activityResponse = await adminService.getRecentActivity();
-      setRecentActivity(activityResponse.data);
-    } catch (error) {
+    const results = await Promise.allSettled([
+      adminService.getDashboard(),
+      adminService.getRecentActivity()
+    ]);
+
+    // Handle metrics result
+    if (results[0].status === 'fulfilled') {
+      setMetrics(results[0].value.data);
+    } else {
       toast.error('Failed to fetch dashboard metrics');
-    } finally {
-      setLoading(false);
     }
+
+    // Handle recent activity result
+    if (results[1].status === 'fulfilled') {
+      setRecentActivity(results[1].value.data);
+    } else {
+      toast.error('Failed to fetch recent activity');
+      setRecentActivity({ recentUsers: [], recentRatings: [] });
+    }
+
+    setLoading(false);
   };
+
+  const fmtDate = d => new Date(d).toLocaleDateString();
 
   const fetchUsers = async () => {
     try {
@@ -125,7 +137,7 @@ const AdminDashboard = () => {
         {/* Tabs */}
         <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl mb-8">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
-          
+
           <nav className="flex space-x-2 p-2">
             {[
               { key: 'dashboard', label: 'Dashboard', icon: '📊' },
@@ -135,11 +147,10 @@ const AdminDashboard = () => {
               <button
                 key={tab.key}
                 onClick={() => setActiveTab(tab.key)}
-                className={`flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all duration-300 ${
-                  activeTab === tab.key
+                className={`flex-1 py-3 px-4 rounded-xl font-bold text-sm transition-all duration-300 ${activeTab === tab.key
                     ? 'bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-600 text-white shadow-lg shadow-blue-500/30'
                     : 'text-gray-400 hover:text-white hover:bg-slate-800/50'
-                }`}
+                  }`}
               >
                 <span className="flex items-center justify-center gap-2">
                   <span className="text-lg">{tab.icon}</span>
@@ -186,15 +197,15 @@ const AdminDashboard = () => {
             {/* Users by Role Card */}
             <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
-              
+
               <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
                 Users by Role
               </h3>
-              
+
               <div className="grid md:grid-cols-3 gap-4">
                 {metrics.usersByRole.map((role) => (
-                  <div 
-                    key={role.role} 
+                  <div
+                    key={role.role}
                     className="relative overflow-hidden bg-slate-800/50 backdrop-blur-md rounded-xl border border-slate-700/50 p-5 hover:border-blue-500/50 hover:scale-105 transition-all"
                   >
                     <p className="text-sm font-semibold text-gray-400 capitalize mb-2">
@@ -209,95 +220,91 @@ const AdminDashboard = () => {
             </div>
 
             {/* Recent Activity Section */}
-            {recentActivity && (
-              <div className="grid md:grid-cols-2 gap-6 mt-6">
-                {/* Recent Users Card */}
-                <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
-                  
-                  <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
-                    Recent Users
-                  </h3>
-                  
-                  {recentActivity.recentUsers && recentActivity.recentUsers.length > 0 ? (
-                    <div className="space-y-4">
-                      {recentActivity.recentUsers.map((user, index) => (
-                        <div 
-                          key={user.id}
-                          className={`p-4 rounded-lg hover:bg-slate-800/30 transition-colors ${
-                            index !== recentActivity.recentUsers.length - 1 ? 'border-b border-slate-800' : ''
-                          }`}
-                        >
-                          <div className="flex items-start justify-between mb-2">
-                            <div className="flex-1">
-                              <p className="font-bold text-white text-lg">{user.name}</p>
-                              <p className="text-gray-400 text-sm">{user.email}</p>
-                            </div>
-                            <span className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 text-blue-300 rounded-full">
-                              {user.role.replace('_', ' ')}
-                            </span>
-                          </div>
-                          <p className="text-gray-500 text-sm">
-                            Joined {new Date(user.createdAt).toLocaleDateString()}
-                          </p>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <p className="text-gray-500">📭 No recent activity</p>
-                    </div>
-                  )}
-                </div>
+            <div className="grid md:grid-cols-2 gap-6 mt-6">
+              {/* Recent Users Card */}
+              <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
 
-                {/* Recent Ratings Card */}
-                <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
-                  <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
-                  
-                  <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
-                    Recent Ratings
-                  </h3>
-                  
-                  {recentActivity.recentRatings && recentActivity.recentRatings.length > 0 ? (
-                    <div className="space-y-4">
-                      {recentActivity.recentRatings.map((rating, index) => (
-                        <div 
-                          key={rating.id}
-                          className={`p-4 rounded-lg hover:bg-slate-800/30 transition-colors ${
-                            index !== recentActivity.recentRatings.length - 1 ? 'border-b border-slate-800' : ''
+                <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
+                  Recent Users
+                </h3>
+
+                {recentActivity.recentUsers && recentActivity.recentUsers.length > 0 ? (
+                  <div className="space-y-4">
+                    {recentActivity.recentUsers.map((user, index) => (
+                      <div
+                        key={user.id}
+                        className={`p-4 rounded-lg hover:bg-slate-800/30 transition-colors ${index !== recentActivity.recentUsers.length - 1 ? 'border-b border-slate-800' : ''
                           }`}
-                        >
-                          <div className="mb-2">
-                            <p className="text-white">
-                              <span className="font-bold">{rating.user?.name || 'Unknown User'}</span>
-                              {' '}rated{' '}
-                              <span className="font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-                                {rating.store?.name || 'Unknown Store'}
-                              </span>
-                            </p>
+                      >
+                        <div className="flex items-start justify-between mb-2">
+                          <div className="flex-1">
+                            <p className="font-bold text-white text-lg">{user.name}</p>
+                            <p className="text-gray-400 text-sm">{user.email}</p>
                           </div>
-                          <div className="flex items-center gap-2 mb-2">
-                            <span className="text-yellow-400">⭐ {rating.rating}</span>
-                          </div>
-                          {rating.comment && (
-                            <p className="text-gray-400 text-sm mb-2 line-clamp-2">
-                              {rating.comment}
-                            </p>
-                          )}
-                          <p className="text-gray-500 text-sm">
-                            {new Date(rating.createdAt).toLocaleDateString()}
+                          <span className="px-3 py-1 text-xs font-semibold bg-gradient-to-r from-blue-500/20 to-purple-500/20 border border-blue-500/30 text-blue-300 rounded-full">
+                            {user.role.replace('_', ' ')}
+                          </span>
+                        </div>
+                        <p className="text-gray-500 text-sm">
+                          Joined {fmtDate(user.createdAt)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">📭 No recent activity</p>
+                  </div>
+                )}
+              </div>
+
+              {/* Recent Ratings Card */}
+              <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl p-6">
+                <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-purple-500 to-transparent opacity-50"></div>
+
+                <h3 className="text-2xl font-black bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent mb-6">
+                  Recent Ratings
+                </h3>
+
+                {recentActivity.recentRatings && recentActivity.recentRatings.length > 0 ? (
+                  <div className="space-y-4">
+                    {recentActivity.recentRatings.map((rating, index) => (
+                      <div
+                        key={rating.id}
+                        className={`p-4 rounded-lg hover:bg-slate-800/30 transition-colors ${index !== recentActivity.recentRatings.length - 1 ? 'border-b border-slate-800' : ''
+                          }`}
+                      >
+                        <div className="mb-2">
+                          <p className="text-white">
+                            <span className="font-bold">{rating.user?.name || 'Unknown User'}</span>
+                            {' '}rated{' '}
+                            <span className="font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
+                              {rating.store?.name || 'Unknown Store'}
+                            </span>
                           </p>
                         </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="text-center py-8">
-                      <p className="text-gray-500">📭 No recent activity</p>
-                    </div>
-                  )}
-                </div>
+                        <div className="flex items-center gap-2 mb-2">
+                          <span className="text-yellow-400">⭐ {rating.rating}</span>
+                        </div>
+                        {rating.comment && (
+                          <p className="text-gray-400 text-sm mb-2 line-clamp-2">
+                            {rating.comment}
+                          </p>
+                        )}
+                        <p className="text-gray-500 text-sm">
+                          {fmtDate(rating.createdAt)}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-500">📭 No recent activity</p>
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         )}
 
@@ -325,7 +332,7 @@ const AdminDashboard = () => {
             {/* Table Container */}
             <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-50"></div>
-              
+
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -339,7 +346,7 @@ const AdminDashboard = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {users.map((user) => (
-                      <tr 
+                      <tr
                         key={user.id}
                         className="hover:bg-slate-800/30 transition-colors"
                       >
@@ -411,7 +418,7 @@ const AdminDashboard = () => {
             {/* Table Container */}
             <div className="relative overflow-hidden bg-slate-900/70 backdrop-blur-xl rounded-2xl border border-slate-700/50 shadow-2xl">
               <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-green-500 to-transparent opacity-50"></div>
-              
+
               <div className="overflow-x-auto">
                 <table className="w-full">
                   <thead>
@@ -426,7 +433,7 @@ const AdminDashboard = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-800">
                     {stores.map((store) => (
-                      <tr 
+                      <tr
                         key={store.id}
                         className="hover:bg-slate-800/30 transition-colors"
                       >
@@ -725,17 +732,6 @@ const StoreFormModal = ({ isOpen, onClose, store, onSuccess }) => {
             type="url"
             value={formData.logo_url}
             onChange={(e) => setFormData({ ...formData, logo_url: e.target.value })}
-            className="input-field mt-1"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700">Owner ID</label>
-          <input
-            type="number"
-            required
-            value={formData.owner_id}
-            onChange={(e) => setFormData({ ...formData, owner_id: e.target.value })}
             className="input-field mt-1"
           />
         </div>

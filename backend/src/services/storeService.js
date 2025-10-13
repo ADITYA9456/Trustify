@@ -59,7 +59,7 @@ class StoreService {
 
   async createStore(storeData) {
     // Validate owner_id if provided
-    if (storeData.owner_id) {
+    if (storeData.owner_id && storeData.owner_id !== '') {
       const owner = await User.findByPk(storeData.owner_id);
       if (!owner) {
         const error = new Error('Invalid owner ID - user does not exist');
